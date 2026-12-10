@@ -1,0 +1,16 @@
+# Line endings: keep LF in the repository; Windows scripts keep CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+# Binary assets.
+*.png binary
+*.jar binary
+
+# GitHub language statistics: the pack is Kotlin; build scripts, Nix and Docker are support code.
+tools/** linguist-vendored
+*.sh linguist-vendored
+*.nix linguist-vendored
+Dockerfile linguist-vendored
+gradlew linguist-vendored
+*.bat linguist-vendored
