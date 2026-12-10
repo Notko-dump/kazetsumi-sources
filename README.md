@@ -1,4 +1,14 @@
-# Kazetsumi sources
+<div align="center">
+  <img src="docs/assets/app_icon.png" width="100" alt="Kazetsumi logo" />
+  <h1>Kazetsumi sources</h1>
+
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge" alt="License: Apache 2.0"></a>
+    <a href="https://github.com/Notko-dump/kazetsumi-sources/releases"><img src="https://img.shields.io/github/v/release/Notko-dump/kazetsumi-sources?style=for-the-badge&color=7CC4FF" alt="Latest pack"></a>
+    <a href="https://github.com/Notko-dump/kazetsumi-sources/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Notko-dump/kazetsumi-sources/ci.yml?style=for-the-badge&label=CI" alt="CI"></a>
+    <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-API%2026%2B-3DDC84.svg?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+"></a>
+  </p>
+</div>
 
 The source pack for Kazetsumi, an Android manga
 downloader built on gallery-dl. The app itself ships no sites; this pack adds native browsing
@@ -44,8 +54,8 @@ docker build -t kazetsumi-sources . && docker run --rm kazetsumi-sources   # the
 3. The Release workflow tests, signs the pack with the `PACK_SIGNING_KEY` secret and publishes
    the `.kzs` and a source zip. Apps pick it up from Check for updates.
 
-A maintainer can also build a signed pack locally with the key in
-`~/kazetsumi-sources-private.pem` (`tools/build-pack.sh`), never committed.
+A maintainer can also build a signed pack locally with `tools/build-pack.sh`; it reads the
+private key from `KAZETSUMI_PACK_KEY`, a file kept outside the repository and never committed.
 
 ## Compatibility
 
