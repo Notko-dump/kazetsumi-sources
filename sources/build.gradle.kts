@@ -31,5 +31,11 @@ dependencies {
     compileOnly("com.google.code.gson:gson:2.11.0")
     testImplementation(project(":source-api"))
     testImplementation("com.google.code.gson:gson:2.11.0")
+    testImplementation("com.squareup.okhttp3:okhttp:4.12.0")
     testImplementation("junit:junit:4.13.2")
+}
+
+// LiveSitesTest reaches the real sites; it runs only with -Pkazetsumi.live=true (weekly workflow).
+tasks.withType<Test>().configureEach {
+    systemProperty("kazetsumi.live", providers.gradleProperty("kazetsumi.live").getOrElse("false"))
 }

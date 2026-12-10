@@ -1,0 +1,42 @@
+# Weekly check of every source against its real site (LiveSitesTest). Opens an issue when a site
+# breaks, so fixes can start before users report it. Not run on pull requests: a site being down
+# must not block a merge.
+name: Site check
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Android SDK parts
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+      - name: Live site check
+        run: ./gradlew :sources:testDebugUnitTest -Pkazetsumi.live=true --tests '*LiveSitesTest*'
+      - name: Open an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Site check failed"
+          if gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "An open issue already tracks this"
+          else
+            gh issue create --title "$title" --label "site broken" \
+              --body "The weekly live check failed. Failing sources and errors: $RUN_URL" \
+              || gh issue create --title "$title" --body "The weekly live check failed. Failing sources and errors: $RUN_URL"
+          fi
