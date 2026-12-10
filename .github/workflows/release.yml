@@ -1,0 +1,42 @@
+# Pushing a tag vX.Y.Z (matching PACK_VERSION) builds, signs and publishes the pack.
+# Needs the repository secret PACK_SIGNING_KEY: the PEM text of the ECDSA P-256 key whose
+# public half is in the app (PackFile.kt).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches PACK_VERSION
+        run: test "v$(tr -d '[:space:]' < PACK_VERSION)" = "$GITHUB_REF_NAME"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Android SDK parts
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+      - name: Unit tests
+        run: ./gradlew :source-api:testDebugUnitTest :sources:testDebugUnitTest
+      - name: Signed pack
+        env:
+          PACK_SIGNING_KEY: ${{ secrets.PACK_SIGNING_KEY }}
+        run: |
+          key="$RUNNER_TEMP/pack-key.pem"
+          printf '%s\n' "$PACK_SIGNING_KEY" > "$key"
+          KAZETSUMI_PACK_KEY="$key" tools/build-pack.sh
+          rm -f "$key"
+      - name: Source archive (source of the released pack)
+        run: git archive --format=zip --prefix="kazetsumi-sources-$GITHUB_REF_NAME/" -o "dist/kazetsumi-sources-$GITHUB_REF_NAME-source.zip" HEAD
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.kzs dist/*-source.zip --title "Source pack $GITHUB_REF_NAME" --notes-file <(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")

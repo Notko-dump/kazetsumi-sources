@@ -1,0 +1,24 @@
+# Builds the Dockerfile and runs the tests and an unsigned pack build inside it, so the
+# container stays a working way to reproduce CI.
+name: Docker
+
+on:
+  push:
+    branches: [main]
+    paths: ["Dockerfile", ".dockerignore", ".github/workflows/docker.yml", "**/*.gradle.kts", "gradle/**"]
+  pull_request:
+    paths: ["Dockerfile", ".dockerignore", ".github/workflows/docker.yml", "**/*.gradle.kts", "gradle/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -t kazetsumi-sources .
+      - name: Tests and unsigned pack in the container
+        run: docker run --rm kazetsumi-sources
