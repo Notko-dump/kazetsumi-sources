@@ -26,7 +26,12 @@
           };
           android = pkgs.androidenv.composeAndroidPackages {
             platformVersions = [ "37.0" ];
-            buildToolsVersions = [ buildToolsVersion ];
+            # 36.0.0 is the Android Gradle Plugin's default; the SDK in the store is read-only, so
+            # Gradle cannot download it on demand.
+            buildToolsVersions = [
+              buildToolsVersion
+              "36.0.0"
+            ];
             includeEmulator = false;
             includeSystemImages = false;
           };
