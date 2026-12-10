@@ -37,6 +37,19 @@ the site's new shape first, see it fail, then fix the parser.
 Only when a site needs something the contract cannot express (for example a new filter kind).
 Raise `SOURCE_API_VERSION`, and expect the app to need a release too.
 
+## Checks on every pull request
+
+CI runs ktlint (rules in `.editorconfig`), the unit tests and an unsigned pack build; they must
+pass before a merge. A maintainer then reads every change: a pack runs as code inside the app,
+so requests may only go to the source's own site. `nix develop` (Nix flake) or the `Dockerfile`
+gives the same toolchain locally.
+
+The weekly Site check workflow runs `LiveSitesTest` against the real sites and opens an issue
+when one breaks. Run it yourself with
+`./gradlew :sources:testDebugUnitTest -Pkazetsumi.live=true --tests '*LiveSitesTest*'`.
+
+Security problems: see [SECURITY.md](SECURITY.md).
+
 ## Style
 
 Kotlin official style (ktlint), English in code and comments, no new dependencies: a pack can

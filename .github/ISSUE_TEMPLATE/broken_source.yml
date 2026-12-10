@@ -1,0 +1,25 @@
+name: Broken source
+description: A Browse source shows nothing, errors, or misses chapters
+labels: [site broken]
+body:
+  - type: dropdown
+    id: source
+    attributes:
+      label: Source
+      options: [MangaDex, Weeb Central, Rawkuma]
+    validations:
+      required: true
+  - type: input
+    id: pack
+    attributes:
+      label: Pack version
+      description: More, Sources
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: Which screen (popular, latest, search, a title), the error shown, and a title or URL to try.
+    validations:
+      required: true

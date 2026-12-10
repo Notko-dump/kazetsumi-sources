@@ -1,0 +1,25 @@
+name: Site request
+description: Ask for a new Browse source
+labels: [site request]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Site
+      placeholder: https://example.com
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before asking
+      options:
+        - label: gallery-dl downloads its chapters (`gallery-dl -g <chapter url>` lists the pages)
+          required: true
+        - label: Its listing and search pages open without a Cloudflare check
+          required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Notes
+      description: Language, what it has that other sources lack, whether it has a JSON API.

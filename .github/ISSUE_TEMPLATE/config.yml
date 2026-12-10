@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A site that does not download
+    url: https://github.com/mikf/gallery-dl/issues
+    about: Downloads go through gallery-dl; check its issues first.
