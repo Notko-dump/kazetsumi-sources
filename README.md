@@ -15,7 +15,7 @@ downloader built on gallery-dl. The app itself ships no sites; this pack adds na
 (popular, latest, search, genre and status filters, details, chapter lists) and the browser's
 site lists. Downloads always go through gallery-dl.
 
-Sources in this pack: MangaDex, Weeb Central, Rawkuma (raw Japanese).
+Sources in this pack: MangaDex, Weeb Central, Rawkuma.
 
 ## Install
 
