@@ -36,5 +36,9 @@ data class OtherSite(
     private val searchPrefix: String,
     private val searchSuffix: String = "",
 ) {
-    fun searchUrl(title: String): String = searchPrefix + java.net.URLEncoder.encode(title.trim(), "UTF-8").replace("+", "%20") + searchSuffix
+    fun searchUrl(title: String): String =
+        searchPrefix +
+            java.net.URLEncoder
+                .encode(title.trim(), "UTF-8")
+                .replace("+", "%20") + searchSuffix
 }

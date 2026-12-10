@@ -11,7 +11,8 @@ import okhttp3.OkHttpClient
 
 /** The source pack's entry point, named in its manifest (see tools/build-source-pack.sh). */
 class Pack : SourcePack {
-    override fun sources(http: () -> OkHttpClient): List<MangaSource> = listOf(MangaDexSource(http), WeebCentralSource(http), RawkumaSource(http))
+    override fun sources(http: () -> OkHttpClient): List<MangaSource> =
+        listOf(MangaDexSource(http), WeebCentralSource(http), RawkumaSource(http))
 
     /**
      * Sites that opened without DNS-over-HTTPS and downloaded through gallery-dl when checked in
