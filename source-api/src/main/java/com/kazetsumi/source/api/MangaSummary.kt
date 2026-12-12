@@ -28,6 +28,8 @@ data class SourceChapter(
     val language: String,
     val group: String,
     val pages: Int,
+    /** UTC epoch milliseconds when the chapter was published, or 0 when the source gives no date. */
+    val publishedAt: Long = 0L,
 )
 
 data class MangaPage(

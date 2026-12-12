@@ -1,5 +1,6 @@
 package com.kazetsumi.sources.weebcentral
 
+import com.kazetsumi.source.api.IsoDates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -78,6 +79,8 @@ class WeebCentralParserTest {
         assertEquals("", list[0].title)
         assertEquals("", list[1].number)
         assertEquals("Oneshot Special", list[1].title)
+        assertEquals(IsoDates.parseEpochMillis("2026-12-04"), list[0].publishedAt)
+        assertEquals(0L, list[1].publishedAt)
         assertTrue(list.all { it.language == "en" })
     }
 }

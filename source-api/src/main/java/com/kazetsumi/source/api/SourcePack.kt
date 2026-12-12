@@ -6,7 +6,7 @@ import okhttp3.OkHttpClient
  * Version of this API. A source pack built against another version is refused with a clear
  * message instead of crashing; raise it whenever a type or member here changes.
  */
-const val SOURCE_API_VERSION = 1
+const val SOURCE_API_VERSION = 2
 
 /**
  * Entry point of a source pack. The pack names its implementing class in its manifest; the app

@@ -8,6 +8,7 @@ import com.kazetsumi.source.api.BrowseFilters
 import com.kazetsumi.source.api.BrowseMode
 import com.kazetsumi.source.api.ChapterFeed
 import com.kazetsumi.source.api.Genre
+import com.kazetsumi.source.api.IsoDates
 import com.kazetsumi.source.api.MangaDetails
 import com.kazetsumi.source.api.MangaPage
 import com.kazetsumi.source.api.MangaSource
@@ -203,6 +204,7 @@ class MangaDexSource(
                     ?.name
                     .orEmpty(),
             pages = attributes?.pages ?: 0,
+            publishedAt = IsoDates.parseEpochMillis(attributes?.publishAt),
         )
 
     private fun title(attributes: MdMangaAttributes?): String {
