@@ -1,5 +1,7 @@
 package com.kazetsumi.sources.rawkuma
 
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
 
 /** The parts of Rawkuma's WordPress REST answers Kazetsumi reads. */
@@ -8,21 +10,24 @@ internal data class RkManga(
     val slug: String = "",
     val title: RkRendered? = null,
     val content: RkRendered? = null,
-    val meta: RkMetaWrapper? = null,
+    /** WordPress sometimes serialises an empty meta map as [] instead of {}. */
+    val meta: JsonElement? = null,
     @SerializedName("_embedded") val embedded: RkEmbedded? = null,
-)
+) {
+    fun thumbnail(): String? = innerMeta()?.stringOrNull("thumbnail")
+
+    fun released(): String? = innerMeta()?.stringOrNull("released")
+
+    private fun innerMeta(): JsonObject? {
+        val outer = meta?.takeIf { it.isJsonObject }?.asJsonObject ?: return null
+        return outer.get("meta")?.takeIf { it.isJsonObject }?.asJsonObject ?: outer
+    }
+
+    private fun JsonObject.stringOrNull(name: String): String? = get(name)?.takeIf { it.isJsonPrimitive }?.asString
+}
 
 internal data class RkRendered(
     val rendered: String = "",
-)
-
-internal data class RkMetaWrapper(
-    val meta: RkMeta? = null,
-)
-
-internal data class RkMeta(
-    val thumbnail: String? = null,
-    val released: String? = null,
 )
 
 internal data class RkEmbedded(

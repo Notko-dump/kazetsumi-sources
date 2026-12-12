@@ -1,6 +1,7 @@
 package com.kazetsumi.sources.weebcentral
 
 import com.kazetsumi.source.api.HtmlText
+import com.kazetsumi.source.api.IsoDates
 import com.kazetsumi.source.api.MangaDetails
 import com.kazetsumi.source.api.MangaSummary
 import com.kazetsumi.source.api.SourceChapter
@@ -23,6 +24,7 @@ internal object WeebCentralParser {
     private val SPAN_TEXT = Regex("""<span[^>]*>\s*([^<]+?)\s*</span>""")
     private val SVG = Regex("""<svg.*?</svg>""", RegexOption.DOT_MATCHES_ALL)
     private val TAG = Regex("""<[^>]+>""")
+    private val TIME_DATETIME = Regex("""<time[^>]*\bdatetime=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val CHAPTER_NUMBER = Regex("""^(?:Chapter|Episode|Ch\.)\s*([\d.]+)\s*(.*)$""", RegexOption.IGNORE_CASE)
 
     /** Results of /search/data: one entry per series, in page order. */
@@ -94,6 +96,7 @@ internal object WeebCentralParser {
                         .map { unescape(it).trim() }
                         .firstOrNull { it.isNotEmpty() } ?: return@mapNotNull null
                 val number = CHAPTER_NUMBER.find(label)
+                val publishedAt = IsoDates.parseEpochMillis(TIME_DATETIME.find(match.groupValues[2])?.groupValues?.get(1))
                 SourceChapter(
                     url = "$SITE/chapters/${match.groupValues[1]}",
                     volume = "",
@@ -103,6 +106,7 @@ internal object WeebCentralParser {
                     language = "en",
                     group = "",
                     pages = 0,
+                    publishedAt = publishedAt,
                 )
             }.distinctBy { it.url }
             .toList()

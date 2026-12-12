@@ -59,9 +59,13 @@ private key from `KAZETSUMI_PACK_KEY`, a file kept outside the repository and ne
 
 ## Compatibility
 
-- A pack works with every app that has the same `SOURCE_API_VERSION`.
-- Changing anything in `source-api` means raising `SOURCE_API_VERSION` and releasing the app
-  and a pack together; older apps then keep their old pack and say a newer app is needed.
+- A pack works with every app whose supported API range (`MIN_SOURCE_API_VERSION..SOURCE_API_VERSION`)
+  includes the pack's `SOURCE_API_VERSION`.
+- Additive changes to `source-api` (such as new optional fields with binary-compatible constructors)
+  raise `SOURCE_API_VERSION` while keeping `MIN_SOURCE_API_VERSION` unchanged, so older packs keep
+  working after an app update and older apps keep their installed pack instead of crashing on a
+  newer one.
+- Breaking changes raise both `MIN_SOURCE_API_VERSION` and `SOURCE_API_VERSION`.
 - The pack uses Kotlin, OkHttp, Okio and Gson from the app. When the app raises one of those
   versions, build and release a pack against the same versions.
 
