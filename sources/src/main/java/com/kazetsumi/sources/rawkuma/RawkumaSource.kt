@@ -47,17 +47,30 @@ class RawkumaSource(
         run {
             val filtered = filters.genres.isNotEmpty() || filters.status != null
             // Popular comes from the home page and has no filters or pages; with filters on, the
-            // newest matching titles are shown instead.
+            // newest matching titles are shown instead. If the home page cannot be read or its
+            // slider markup shifts, fall back to the REST API rather than failing the whole tab.
             if (mode == BrowseMode.POPULAR && !filtered) {
                 if (offset > 0) return@run MangaPage(emptyList(), hasMore = false)
-                val slugs = RawkumaParser.popularSlugs(get(SITE.toHttpUrl()).body)
-                if (slugs.isEmpty()) throw IOException("Rawkuma's home page has no popular list")
-                val url =
-                    mangaQuery(
-                        filters,
-                    ).addQueryParameter("slug", slugs.joinToString(",")).addQueryParameter("per_page", "100").build()
-                val bySlug = list(url).items.associateBy { it.slug }
-                return@run MangaPage(slugs.mapNotNull { bySlug[it]?.toSummary() }, hasMore = false)
+                val slugs =
+                    try {
+                        RawkumaParser.popularSlugs(get(SITE.toHttpUrl(), HTML_HEADERS).body)
+                    } catch (e: IOException) {
+                        Log.w(TAG, "Popular slider failed, falling back to latest API", e)
+                        emptyList()
+                    }
+                if (slugs.isNotEmpty()) {
+                    val bySlug = LinkedHashMap<String, RkManga>()
+                    for (chunk in slugs.chunked(POPULAR_CHUNK_SIZE)) {
+                        val url =
+                            mangaQuery(filters)
+                                .addQueryParameter("slug", chunk.joinToString(","))
+                                .addQueryParameter("per_page", chunk.size.toString())
+                                .build()
+                        list(url).items.forEach { bySlug[it.slug] = it }
+                    }
+                    val items = slugs.mapNotNull { bySlug[it]?.toSummary() }
+                    if (items.isNotEmpty()) return@run MangaPage(items, hasMore = false)
+                }
             }
             val page = offset / PAGE_SIZE + 1
             val url =
@@ -105,9 +118,8 @@ class RawkumaSource(
                 authors = (names("series-author") + names("artist")).distinct(),
                 status = names("status").firstOrNull().orEmpty(),
                 year =
-                    manga.meta
-                        ?.meta
-                        ?.released
+                    manga
+                        .released()
                         ?.trim()
                         ?.toIntOrNull(),
                 tags = names("genre").filterNot { it in BLOCKED_GENRES },
@@ -185,7 +197,7 @@ class RawkumaSource(
         MangaSummary(
             id = slug,
             title = HtmlText.unescape(title?.rendered.orEmpty()),
-            coverUrl = meta?.meta?.thumbnail?.takeIf { it.startsWith("http") },
+            coverUrl = thumbnail()?.takeIf { it.startsWith("http") },
             url = "$SITE/manga/$slug/",
         )
 
@@ -196,7 +208,7 @@ class RawkumaSource(
 
     private fun get(
         url: HttpUrl,
-        headers: Map<String, String> = emptyMap(),
+        headers: Map<String, String> = JSON_HEADERS,
     ): Answer {
         val request =
             Request
@@ -228,6 +240,9 @@ class RawkumaSource(
         private const val TAG = "RawkumaSource"
         private const val SITE = RawkumaParser.SITE
         private const val PAGE_SIZE = 24
+        private const val POPULAR_CHUNK_SIZE = 16
+        private val JSON_HEADERS = mapOf("Accept" to "application/json")
+        private val HTML_HEADERS = mapOf("Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
 
         /** Never offered or shown, adult setting or not. */
         private val BLOCKED_GENRES = setOf("Lolicon", "Shotacon")
