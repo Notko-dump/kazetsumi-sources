@@ -3,9 +3,11 @@ package com.kazetsumi.source.api
 import okhttp3.OkHttpClient
 
 /**
- * Version of this API. A source pack built against another version is refused with a clear
- * message instead of crashing; raise it whenever a type or member here changes.
+ * Version of this API. Raise [SOURCE_API_VERSION] whenever a type or member is added or changed.
+ * Keep [MIN_SOURCE_API_VERSION] at the oldest API version that remains binary-compatible so
+ * existing installed packs keep working after an app update.
  */
+const val MIN_SOURCE_API_VERSION = 1
 const val SOURCE_API_VERSION = 2
 
 /**

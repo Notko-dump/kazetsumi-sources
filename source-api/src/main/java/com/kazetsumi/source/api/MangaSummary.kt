@@ -30,7 +30,18 @@ data class SourceChapter(
     val pages: Int,
     /** UTC epoch milliseconds when the chapter was published, or 0 when the source gives no date. */
     val publishedAt: Long = 0L,
-)
+) {
+    /** Binary-compatible constructor for API 1 source packs that do not pass [publishedAt]. */
+    constructor(
+        url: String,
+        volume: String,
+        number: String,
+        title: String,
+        language: String,
+        group: String,
+        pages: Int,
+    ) : this(url, volume, number, title, language, group, pages, publishedAt = 0L)
+}
 
 data class MangaPage(
     val items: List<MangaSummary>,
